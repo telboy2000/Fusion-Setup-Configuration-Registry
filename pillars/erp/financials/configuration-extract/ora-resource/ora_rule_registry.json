@@ -1,0 +1,15 @@
+{
+  "skill_id": "erp.financials.configuration-extract",
+  "rules": [
+    {"rule_id": "FCE.PREFLIGHT_AUTH", "node_type": "gate", "sequence": 1, "applies_when": "Before any export", "blocking_condition": "Authentication fails or environment/release unresolved", "on_failure": "stop", "source": "ora_orchestration_sequence.md"},
+    {"rule_id": "FCE.PRIVILEGE_GATE", "node_type": "gate", "sequence": 2, "applies_when": "Before any export", "blocking_condition": "FSM setup-export access not confirmed", "on_failure": "stop", "source": "ora_orchestration_sequence.md"},
+    {"rule_id": "FCE.SCOPE_RESOLVE", "node_type": "decision", "sequence": 3, "applies_when": "After preflight", "blocking_condition": "extract_scope contains an area matching neither folder nor code", "on_failure": "stop", "source": "ora_scope_resolution.md"},
+    {"rule_id": "FCE.DATA_APPROVAL", "node_type": "gate", "sequence": 4, "applies_when": "Before exporting configured data", "blocking_condition": "include_data requested without explicit approval", "on_failure": "stop", "source": "ora_orchestration_sequence.md"},
+    {"rule_id": "FCE.AREA_SWEEP", "node_type": "action", "sequence": 5, "applies_when": "For each in-scope area", "blocking_condition": "functional-area-export does not reach terminal success", "on_failure": "continue", "source": "ora_orchestration_sequence.md"},
+    {"rule_id": "FCE.NO_AUTO_REPLAY", "node_type": "gate", "sequence": 6, "applies_when": "After a failed/timed-out/uncertain export", "blocking_condition": "A resubmission is proposed before reconciling the in-flight or accepted process", "on_failure": "stop", "source": "ora_orchestration_sequence.md"},
+    {"rule_id": "FCE.AGGREGATE", "node_type": "action", "sequence": 7, "applies_when": "After each area export", "blocking_condition": "Package cannot be written or registered", "on_failure": "continue", "source": "ora_orchestration_sequence.md"},
+    {"rule_id": "FCE.MANIFEST", "node_type": "action", "sequence": 8, "applies_when": "After the sweep", "blocking_condition": "Manifest cannot be written", "on_failure": "stop", "source": "ora_orchestration_sequence.md"},
+    {"rule_id": "FCE.SUMMARY", "node_type": "action", "sequence": 9, "applies_when": "After the manifest", "blocking_condition": "Exported data unreadable or ambiguous", "on_failure": "continue", "source": "ora_error_handling.md"},
+    {"rule_id": "FCE.PERSIST", "node_type": "action", "sequence": 10, "applies_when": "At run completion", "blocking_condition": "Project state or token-usage record cannot be written", "on_failure": "stop", "source": "ora_orchestration_sequence.md"}
+  ]
+}
